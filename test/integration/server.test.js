@@ -67,12 +67,30 @@ function fetchUrl(path, headers = {}) {
 }
 
 test('Integration: Server responds 200 OK on core pages', async () => {
-  const pages = ['/', '/console', '/docs', '/legal/privacy', '/legal/refund'];
+  const pages = [
+    '/',
+    '/console',
+    '/docs',
+    '/legal/privacy',
+    '/legal/refund',
+    '/guides/audit-safe-multisig-usdc-quickbooks',
+    '/guides/prove-usdc-completeness-without-exposing-payroll',
+    '/guides/verify-onchain-audit-certificate-auditor-guide'
+  ];
   for (const page of pages) {
     const res = await fetchUrl(page);
     assert.equal(res.statusCode, 200, `Expected 200 for ${page}, got ${res.statusCode}`);
     assert.equal(res.headers['content-type'].includes('text/html'), true);
   }
+  const llms = await fetchUrl('/llms.txt');
+  assert.equal(llms.statusCode, 200);
+  assert.equal(llms.headers['content-type'].includes('text/plain'), true);
+  assert.equal(llms.body.includes('VeyroqRegistry'), true);
+
+  const pricing = await fetchUrl('/pricing.md');
+  assert.equal(pricing.statusCode, 200);
+  assert.equal(pricing.headers['content-type'].includes('text/markdown'), true);
+  assert.equal(pricing.body.includes('Enterprise Treasury'), true);
 });
 
 test('Integration: Server 301 redirects .html paths to extensionless URLs', async () => {

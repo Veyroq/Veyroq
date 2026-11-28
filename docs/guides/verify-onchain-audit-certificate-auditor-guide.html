@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>External Auditor Guide: Verifying a Veyroq Audit Certificate On-Chain — Veyroq Guides</title>
+  <meta name="description" content="How external CPAs and auditors verify a Veyroq Audit Certificate JSON for free with no login or wallet — using the Public Proof Verifier or calling VeyroqRegistry directly on Arc Explorer.">
+  <meta name="theme-color" content="#450405">
+  <link rel="canonical" href="https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide">
+
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Veyroq">
+  <meta property="og:url" content="https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide">
+  <meta property="og:title" content="External Auditor Guide: Verifying a Veyroq Audit Certificate On-Chain">
+  <meta property="og:description" content="Free, zero-account verification workflow for external auditors to verify every treasury row and catch edited numbers or deleted records against VeyroqRegistry.">
+  <meta property="og:image" content="https://docs.veyroq.xyz/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@veyroqHQ">
+  <meta name="twitter:title" content="External Auditor Guide: Verifying a Veyroq Audit Certificate On-Chain">
+  <meta name="twitter:description" content="Free, zero-account verification workflow for external auditors to verify every treasury row and catch edited numbers or deleted records against VeyroqRegistry.">
+  <meta name="twitter:image" content="https://docs.veyroq.xyz/assets/og-image.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "External Auditor Guide: Verifying a Veyroq Audit Certificate On-Chain",
+        "description": "How external CPAs and auditors verify a Veyroq Audit Certificate JSON for free with no login or wallet — using the Public Proof Verifier or calling VeyroqRegistry directly on Arc Explorer.",
+        "datePublished": "2026-11-28",
+        "dateModified": "2026-11-28",
+        "author": {
+          "@type": "Organization",
+          "name": "Veyroq",
+          "url": "https://veyroq.xyz/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Veyroq",
+          "url": "https://veyroq.xyz/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://veyroq.xyz/assets/og-image.png"
+          }
+        },
+        "mainEntityOfPage": "https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Veyroq", "item": "https://veyroq.xyz/" },
+          { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://docs.veyroq.xyz/" },
+          { "@type": "ListItem", "position": 3, "name": "External Auditor Verification Guide", "item": "https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/docs/styles.css">
+</head>
+<body>
+  <div class="docs-topbar-wrapper">
+    <header class="docs-topbar">
+      <div class="topbar-left">
+        <a href="https://docs.veyroq.xyz/" class="topbar-brand">
+          <img src="/assets/veyroq-mark.svg" alt="Veyroq" class="brand-mark-img" width="32" height="26">
+          <span class="brand-title">Veyroq</span>
+          <span class="badge-tag">Guides</span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <a href="https://docs.veyroq.xyz/" class="topbar-link">Protocol Docs</a>
+        <a href="https://veyroq.xyz/" class="topbar-link">Overview</a>
+        <a href="https://app.veyroq.xyz/?verify=1" class="btn-cockpit-top" target="_blank" rel="noopener noreferrer">
+          <span>Open Free Verifier</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <div class="docs-container">
+    <aside class="docs-sidebar">
+      <nav class="sidebar-menu">
+        <div class="menu-group">
+          <span class="menu-header">CFO &amp; Auditor Guides</span>
+          <a href="https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks" class="menu-item">
+            <span>Safe Multisig → QuickBooks &amp; Xero</span>
+          </a>
+          <a href="https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll" class="menu-item">
+            <span>Prove Completeness Privately</span>
+          </a>
+          <a href="https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide" class="menu-item active">
+            <span>External Auditor Verification</span>
+          </a>
+        </div>
+        <div class="menu-group">
+          <span class="menu-header">Documentation</span>
+          <a href="https://docs.veyroq.xyz/" class="menu-item"><span>Protocol Overview</span></a>
+          <a href="https://docs.veyroq.xyz/docs/onchain-verification" class="menu-item"><span>On-Chain Verification</span></a>
+          <a href="https://docs.veyroq.xyz/docs/contract-spec" class="menu-item"><span>VeyroqRegistry.sol Spec</span></a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="docs-main">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="https://docs.veyroq.xyz/">Docs</a>
+        <span class="sep">/</span>
+        <span class="crumb-category">CFO Guides</span>
+        <span class="sep">/</span>
+        <span class="crumb-current">External Auditor Verification</span>
+      </nav>
+
+      <article class="docs-article">
+        <div class="doc-page active">
+          <h1>External Auditor Guide: Verifying a Veyroq Audit Certificate On-Chain</h1>
+          <p class="lead-text">
+            External CPAs and auditors never need a Veyroq subscription, account, or crypto wallet to verify a client's treasury report. Verification runs free over read-only RPC via the <a href="https://app.veyroq.xyz/?verify=1" target="_blank" rel="noopener noreferrer">Public Proof Verifier</a> — or completely independently on Arc Explorer's verified <code>VeyroqRegistry</code> contract.
+          </p>
+          <p style="font-size: 12.5px; color: var(--ink-muted); margin-bottom: 24px;">
+            Last updated: November 28, 2026 &middot; Author: Veyroq Protocol Engineering
+          </p>
+
+          <h2>Three Zero-Cost Ways to Verify a Client's Certificate</h2>
+          <ol>
+            <li><strong>Public Proof Verifier (Fastest, Free, No Login):</strong> Open the shareable auditor link from your client (<code>https://app.veyroq.xyz/?verify=1&amp;org=&lt;address&gt;&amp;proofId=&lt;id&gt;</code>), upload the Cryptographic Audit Certificate JSON, and click <strong>Verify Against VeyroqRegistry</strong>.</li>
+            <li><strong>Direct Commit Transaction Logs on Arc Explorer:</strong> Open the commit transaction link from the certificate's <code>onChainCommitment.commitTxHash</code> field and view the <strong>Logs</strong> tab. The decoded <code>AuditProofCommitted</code> event displays the immutable <code>auditRootHash</code>, <code>organization</code>, <code>periodStart</code>, <code>periodEnd</code>, and <code>transactionCount</code>.</li>
+            <li><strong>Direct Contract Read (Zero Trust in Veyroq's Frontend):</strong> Visit the verified contract on <a href="https://explorer.testnet.arc.io/address/0x8A1D55E8E07fa49edF4c0a420b8B033ad03B37B3?tab=read_contract" target="_blank" rel="noopener noreferrer">Arc Explorer Read Contract ↗</a> and call <code>getAuditCommitment(organization, proofId)</code> or <code>verifyBatchInclusion(organization, proofId, leafHashes, merkleProofs)</code> directly against the blockchain.</li>
+          </ol>
+
+          <h2>What Happens If a File Is Tampered With?</h2>
+          <div class="table-responsive">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Tamper Attempt</th>
+                  <th>What the Verifier Detects</th>
+                  <th>Result Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Alter one row's <code>amountUSDC</code>, counterparty, block, or tx hash</td>
+                  <td>Recomputed <code>keccak-256</code> leaf hash mismatches stored <code>leafHash</code> on that exact row</td>
+                  <td><strong>VERIFICATION FAILED / TAMPERED</strong> (flags row number &amp; red <code>FAIL</code>)</td>
+                </tr>
+                <tr>
+                  <td>Delete one or more transactions from <code>leafCommitments</code></td>
+                  <td>Reconstructed Merkle root mismatches anchored root AND row count mismatches on-chain <code>transactionCount</code></td>
+                  <td><strong>VERIFICATION FAILED / TAMPERED</strong> (flags completeness mismatch)</td>
+                </tr>
+                <tr>
+                  <td>Edit summary <code>grossVolumeUSDC</code> without changing rows</td>
+                  <td>Sum of row amounts mismatches declared <code>grossVolumeUSDC</code></td>
+                  <td><strong>VERIFICATION FAILED / TAMPERED</strong> (flags volume mismatch)</td>
+                </tr>
+                <tr>
+                  <td>Modify any character in <code>merkleRootHash</code></td>
+                  <td>Mismatches <code>VeyroqRegistry</code> root and fails all row proofs</td>
+                  <td><strong>VERIFICATION FAILED / TAMPERED</strong> (or <code>INVALID CERTIFICATE</code> if non-hex)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-info">
+            <div class="callout-content">
+              <strong>Test the verifier now:</strong> Open <a href="https://app.veyroq.xyz/?verify=1" target="_blank" rel="noopener noreferrer">app.veyroq.xyz/?verify=1</a> (no login required) or inspect <a href="https://explorer.testnet.arc.io/address/0x8A1D55E8E07fa49edF4c0a420b8B033ad03B37B3?tab=read_contract" target="_blank" rel="noopener noreferrer">VeyroqRegistry on Arc Explorer ↗</a>.
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

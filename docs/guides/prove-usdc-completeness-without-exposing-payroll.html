@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Prove USDC Audit Completeness Without Exposing Payroll or Vendors — Veyroq Guides</title>
+  <meta name="description" content="Learn how institutional treasuries resolve the privacy vs. audit paradox: keep payroll and vendor rates confidential using selective disclosure while proving zero omitted transactions with keccak-256 Merkle proofs on Arc.">
+  <meta name="theme-color" content="#450405">
+  <link rel="canonical" href="https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll">
+
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Veyroq">
+  <meta property="og:url" content="https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll">
+  <meta property="og:title" content="How to Prove USDC Audit Completeness Without Exposing Payroll or Vendors">
+  <meta property="og:description" content="How selective disclosure and keccak-256 Merkle completeness commitments let finance teams satisfy tax authorities and CPA firms without leaking payroll data.">
+  <meta property="og:image" content="https://docs.veyroq.xyz/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@veyroqHQ">
+  <meta name="twitter:title" content="How to Prove USDC Audit Completeness Without Exposing Payroll or Vendors">
+  <meta name="twitter:description" content="How selective disclosure and keccak-256 Merkle completeness commitments let finance teams satisfy tax authorities and CPA firms without leaking payroll data.">
+  <meta name="twitter:image" content="https://docs.veyroq.xyz/assets/og-image.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to Prove USDC Audit Completeness Without Exposing Payroll or Vendors",
+        "description": "Learn how institutional treasuries resolve the privacy vs. audit paradox: keep payroll and vendor rates confidential using selective disclosure while proving zero omitted transactions with keccak-256 Merkle proofs on Arc.",
+        "datePublished": "2026-11-28",
+        "dateModified": "2026-11-28",
+        "author": {
+          "@type": "Organization",
+          "name": "Veyroq",
+          "url": "https://veyroq.xyz/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Veyroq",
+          "url": "https://veyroq.xyz/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://veyroq.xyz/assets/og-image.png"
+          }
+        },
+        "mainEntityOfPage": "https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Veyroq", "item": "https://veyroq.xyz/" },
+          { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://docs.veyroq.xyz/" },
+          { "@type": "ListItem", "position": 3, "name": "Prove USDC Completeness Privately", "item": "https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/docs/styles.css">
+</head>
+<body>
+  <div class="docs-topbar-wrapper">
+    <header class="docs-topbar">
+      <div class="topbar-left">
+        <a href="https://docs.veyroq.xyz/" class="topbar-brand">
+          <img src="/assets/veyroq-mark.svg" alt="Veyroq" class="brand-mark-img" width="32" height="26">
+          <span class="brand-title">Veyroq</span>
+          <span class="badge-tag">Guides</span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <a href="https://docs.veyroq.xyz/" class="topbar-link">Protocol Docs</a>
+        <a href="https://veyroq.xyz/" class="topbar-link">Overview</a>
+        <a href="https://app.veyroq.xyz/" class="btn-cockpit-top" target="_blank" rel="noopener noreferrer">
+          <span>Auditor Cockpit</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <div class="docs-container">
+    <aside class="docs-sidebar">
+      <nav class="sidebar-menu">
+        <div class="menu-group">
+          <span class="menu-header">CFO &amp; Auditor Guides</span>
+          <a href="https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks" class="menu-item">
+            <span>Safe Multisig → QuickBooks &amp; Xero</span>
+          </a>
+          <a href="https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll" class="menu-item active">
+            <span>Prove Completeness Privately</span>
+          </a>
+          <a href="https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide" class="menu-item">
+            <span>External Auditor Verification</span>
+          </a>
+        </div>
+        <div class="menu-group">
+          <span class="menu-header">Documentation</span>
+          <a href="https://docs.veyroq.xyz/" class="menu-item"><span>Protocol Overview</span></a>
+          <a href="https://docs.veyroq.xyz/docs/zero-custody" class="menu-item"><span>Zero-Custody Guarantee</span></a>
+          <a href="https://docs.veyroq.xyz/docs/view-keys" class="menu-item"><span>Scoped View Keys</span></a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="docs-main">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="https://docs.veyroq.xyz/">Docs</a>
+        <span class="sep">/</span>
+        <span class="crumb-category">CFO Guides</span>
+        <span class="sep">/</span>
+        <span class="crumb-current">Prove Completeness Privately</span>
+      </nav>
+
+      <article class="docs-article">
+        <div class="doc-page active">
+          <h1>How to Prove USDC Audit Completeness Without Exposing Payroll or Vendors</h1>
+          <p class="lead-text">
+            Companies operating on-chain treasuries can prove 100% audit completeness without leaking employee salaries or supplier pricing by hashing each transaction locally into a <code>keccak-256</code> Merkle tree, anchoring only the 32-byte Merkle root and transaction count on-chain, and sharing either a Full Auditor or Redacted Client export based on the recipient's scope.
+          </p>
+          <p style="font-size: 12.5px; color: var(--ink-muted); margin-bottom: 24px;">
+            Last updated: November 28, 2026 &middot; Author: Veyroq Protocol Engineering
+          </p>
+
+          <h2>The Privacy vs. Completeness Paradox</h2>
+          <p>
+            Every quarter, tax authorities (IRS, FIRS, HMRC), external CPA firms, and board reviewers require two guarantees: <strong>accuracy</strong> (every expense matches real cash movement) and <strong>completeness</strong> (no transactions were quietly omitted). Traditional workflows break on one of those two axes:
+          </p>
+
+          <div class="table-responsive">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Approach</th>
+                  <th>Payroll &amp; Vendor Privacy</th>
+                  <th>Tamper-Evident Completeness</th>
+                  <th>ERP Ready (QuickBooks / Xero)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Public Block Explorers</td>
+                  <td>No — leaks salaries &amp; vendor rates publicly</td>
+                  <td>Raw history only, no accounting scope</td>
+                  <td>No</td>
+                </tr>
+                <tr>
+                  <td>Manual Excel / CSV Export</td>
+                  <td>Yes — kept off-chain</td>
+                  <td>No — rows can be altered or deleted undetected</td>
+                  <td>Manual mapping required</td>
+                </tr>
+                <tr>
+                  <td><strong>Veyroq Selective Disclosure</strong></td>
+                  <td><strong>Yes — local browser execution, zero server DB</strong></td>
+                  <td><strong>Yes — on-chain keccak-256 Merkle root + count</strong></td>
+                  <td><strong>Yes — balanced CSVs + Audit Certificate JSON</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Full Auditor Mode vs. Redacted Client Mode</h2>
+          <ul>
+            <li><strong>Full Auditor Scope (External CPAs &amp; Tax Filings):</strong> Includes decrypted counterparty labels, accounting categories, and internal audit memos. The verifier recomputes <code>keccak256(transactionId:blockHeight:amountUSDC:counterparty)</code> on every row to confirm zero field tampering.</li>
+            <li><strong>Redacted Client Scope (Board Summaries, Investors &amp; Bank Reviews):</strong> Masks sensitive employee names, vendor identities, and internal notes with clean <code>[REDACTED]</code> tags while preserving gross USDC volumes, categories, and each row's exact <code>leafHash</code> and Merkle proof so recipients can still verify totals against the immutable on-chain root.</li>
+          </ul>
+
+          <h2>Why Omitting Even One Transaction Fails Verification</h2>
+          <p>
+            On-chain commitments in <code>VeyroqRegistry</code> store both the 32-byte <code>auditRootHash</code> and the integer <code>transactionCount</code>. During verification, Veyroq does not merely check individual leaf inclusion — it reconstructs the full Merkle tree from every row in the certificate, compares the reconstructed root against the anchored on-chain root, verifies that the file's row count equals <code>transactionCount</code>, and reconciles <code>grossVolumeUSDC</code> against the sum of all line items. Deleting a single row trips the completeness check immediately.
+          </p>
+
+          <div class="callout callout-info">
+            <div class="callout-content">
+              <strong>See it in action:</strong> Launch <a href="https://app.veyroq.xyz/" target="_blank" rel="noopener noreferrer">app.veyroq.xyz</a> to toggle between Full Auditor and Redacted Client views, or review our <a href="https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide">External Auditor Verification Guide</a>.
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

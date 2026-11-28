@@ -40,6 +40,7 @@
         "name": "Veyroq",
         "url": "https://veyroq.xyz/",
         "logo": "https://veyroq.xyz/assets/og-image.png",
+        "description": "Veyroq is zero-custody audit, selective disclosure, and accounting infrastructure built for institutional USDC treasuries on Arc and EVM networks.",
         "sameAs": [
           "https://x.com/veyroqHQ",
           "https://github.com/Veyroq/Veyroq"
@@ -61,7 +62,67 @@
         "url": "https://app.veyroq.xyz/",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Web",
-        "description": "Zero-custody selective disclosure, View Key local decryption, and cryptographic audit infrastructure for USDC treasuries on Arc."
+        "description": "Zero-custody audit, selective disclosure, keccak-256 Merkle completeness proofs, QuickBooks/Xero/NetSuite exports, and a free Public Proof Verifier for USDC treasuries on Arc.",
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "USD",
+          "lowPrice": "0",
+          "highPrice": "150",
+          "offerCount": "4"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Veyroq?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Veyroq is zero-custody audit, selective disclosure, and accounting infrastructure built for USDC treasuries on Arc and EVM networks. It lets finance teams connect an EOA or corporate Safe multisig, pull full USDC history locally in the browser, anchor tamper-evident keccak-256 Merkle completeness proofs on VeyroqRegistry, export QuickBooks, Xero, or NetSuite CSVs, and let any external auditor verify every row for free."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Veyroq hold customer funds, private keys, or transaction data?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Veyroq is strictly zero-custody software. Users authenticate with their own EIP-1193 wallet, Safe multisig, or Privy wallet, and all transaction history, counterparty tags, accounting memos, and Merkle trees run locally in the browser without storing sensitive ledger data on Veyroq servers."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do external auditors verify a Veyroq Audit Certificate without an account or subscription?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "External auditors never need a wallet, login, or paid plan. They can open the free Public Proof Verifier at app.veyroq.xyz/?verify=1 to verify any exported Audit Certificate JSON against VeyroqRegistry via read-only RPC, or call getAuditCommitment and verifyBatchInclusion directly on the verified smart contract on Arc Explorer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if someone alters a number or deletes a transaction from an exported audit file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Veyroq catches tampering immediately. Every row's keccak-256 leaf hash is recomputed against its fields, the full Merkle tree is reconstructed from all rows and matched against the immutable root on VeyroqRegistry, the row count is checked against the on-chain transactionCount, and grossVolumeUSDC is reconciled against the row sum. Altering one number or deleting one row triggers a VERIFICATION FAILED / TAMPERED alert."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which accounting tools and wallet types does Veyroq support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Veyroq exports balanced double-entry journal CSVs for QuickBooks Online, Xero, and NetSuite alongside a Cryptographic Audit Certificate JSON. It supports standard EVM wallets (MetaMask, Rabby, Ledger, Coinbase), Privy Email OTP embedded wallets, and corporate Safe multisigs verified on-chain via SIWE and Safe.isOwner() / EIP-1271."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where is Veyroq deployed today and what does it cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Veyroq is live on Circle Arc Testnet with verified smart contract VeyroqRegistry at 0x8A1D55E8E07fa49edF4c0a420b8B033ad03B37B3. The Public Proof Verifier is free forever ($0). Testnet pilot licensing uses manual 30-day passes with zero auto-debit: Single Org ($5 testnet USDC), Enterprise Treasury ($50 testnet USDC), and Audit Firm Partner ($150 testnet USDC)."
+            }
+          }
+        ]
       }
     ]
   }
@@ -88,11 +149,12 @@
           <a href="#slip" class="nav-link">The Audit Slip</a>
           <a href="#workflow" class="nav-link">Workflow</a>
           <a href="#pricing" class="nav-link">Licensing</a>
-          <a href="/docs" class="nav-link" target="_blank" rel="noopener noreferrer">Docs ↗</a>
+          <a href="#faq" class="nav-link">FAQ</a>
+          <a href="https://docs.veyroq.xyz/" class="nav-link" target="_blank" rel="noopener noreferrer">Docs ↗</a>
         </nav>
 
         <div class="nav-actions">
-          <a href="/console" class="btn btn-primary" id="launch-console-btn" target="_blank" rel="noopener noreferrer">
+          <a href="https://app.veyroq.xyz/" class="btn btn-primary" id="launch-console-btn" target="_blank" rel="noopener noreferrer">
             <span>Launch Cockpit</span>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
@@ -120,11 +182,11 @@
           </p>
 
           <div class="hero-cta-group">
-            <a href="/console" class="btn btn-hero-light btn-lg" id="hero-cockpit-cta" target="_blank" rel="noopener noreferrer">
+            <a href="https://app.veyroq.xyz/" class="btn btn-hero-light btn-lg" id="hero-cockpit-cta" target="_blank" rel="noopener noreferrer">
               <span>Enter Auditor Cockpit</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
-            <a href="/docs" class="btn btn-hero-outline btn-lg" id="hero-docs-cta" target="_blank" rel="noopener noreferrer">
+            <a href="https://docs.veyroq.xyz/" class="btn btn-hero-outline btn-lg" id="hero-docs-cta" target="_blank" rel="noopener noreferrer">
               <span>Technical Documentation</span>
             </a>
           </div>
@@ -298,7 +360,7 @@
         <div class="step-card">
           <div class="step-num-badge">2</div>
           <h3>Local Memory Reconciliation</h3>
-          <p>Transactions decrypt purely in volatile browser RAM. The engine computes SHA-256 leaves and matches on-chain roots.</p>
+          <p>Transactions reconcile purely in volatile browser RAM. The engine computes keccak-256 Merkle leaves and matches immutable on-chain roots.</p>
         </div>
 
         <div class="step-card">
@@ -335,7 +397,7 @@
             <li>QuickBooks, Xero & NetSuite CSV exports</li>
             <li>Self-custodial Arc Testnet settlement</li>
           </ul>
-          <a href="/console" class="btn btn-secondary btn-block" target="_blank" rel="noopener noreferrer">Launch Console</a>
+          <a href="https://app.veyroq.xyz/" class="btn btn-secondary btn-block" target="_blank" rel="noopener noreferrer">Launch Console</a>
         </div>
 
         <div class="pricing-card featured">
@@ -353,7 +415,7 @@
             <li>Downloadable Cryptographic Audit Certificate JSON</li>
             <li>Manual 30-day renewal (zero auto-debit)</li>
           </ul>
-          <a href="/console" class="btn btn-primary btn-block" target="_blank" rel="noopener noreferrer">Start Enterprise Pilot</a>
+          <a href="https://app.veyroq.xyz/" class="btn btn-primary btn-block" target="_blank" rel="noopener noreferrer">Start Enterprise Pilot</a>
         </div>
 
         <div class="pricing-card">
@@ -376,11 +438,69 @@
     </div>
   </section>
 
+  <!-- What is Veyroq? & Institutional FAQ -->
+  <section class="faq-section" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-eyebrow">Protocol FAQ</span>
+        <h2 class="section-title">What Is Veyroq?</h2>
+        <p class="section-subtext">
+          Direct answers for CFOs, controllers, external CPAs, and security reviewers evaluating Veyroq.
+        </p>
+      </div>
+
+      <div class="definition-banner">
+        <p>
+          <strong>Veyroq</strong> is zero-custody audit, selective disclosure, and accounting infrastructure built for USDC treasuries on Arc and EVM networks. It lets finance teams connect an EOA or corporate Safe multisig, pull full USDC history locally in the browser, anchor tamper-evident <code>keccak-256</code> Merkle completeness proofs on <code>VeyroqRegistry</code>, export QuickBooks, Xero, or NetSuite CSVs, and let any external auditor verify every row for free.
+        </p>
+      </div>
+
+      <div class="faq-grid">
+        <article class="faq-card">
+          <h3>Does Veyroq hold customer funds, private keys, or transaction data?</h3>
+          <p>No. Veyroq is strictly zero-custody software. Users authenticate with their own EIP-1193 wallet, Safe multisig, or Privy wallet, and all transaction history, counterparty tags, accounting memos, and Merkle trees run locally in the browser without storing sensitive ledger data on Veyroq servers.</p>
+        </article>
+
+        <article class="faq-card">
+          <h3>How do external auditors verify a certificate without an account?</h3>
+          <p>External auditors never need a wallet, login, or paid plan. They can open the free Public Proof Verifier at <a href="https://app.veyroq.xyz/?verify=1" target="_blank" rel="noopener noreferrer">app.veyroq.xyz/?verify=1</a> to verify any Audit Certificate JSON via read-only RPC, or call <code>getAuditCommitment</code> and <code>verifyBatchInclusion</code> directly on the verified contract on Arc Explorer.</p>
+        </article>
+
+        <article class="faq-card">
+          <h3>What happens if someone alters a number or deletes a row?</h3>
+          <p>Veyroq catches tampering immediately. Every row's <code>keccak-256</code> leaf hash is recomputed against its fields, the full Merkle tree is reconstructed and matched against the immutable root on <code>VeyroqRegistry</code>, row count is checked against on-chain <code>transactionCount</code>, and <code>grossVolumeUSDC</code> is reconciled against the row sum. Altering one number or deleting one row triggers a <strong>VERIFICATION FAILED / TAMPERED</strong> alert.</p>
+        </article>
+
+        <article class="faq-card">
+          <h3>Which accounting tools and wallets does Veyroq support?</h3>
+          <p>Veyroq exports balanced double-entry journal CSVs for QuickBooks Online, Xero, and NetSuite alongside a Cryptographic Audit Certificate JSON. It supports standard EVM wallets (MetaMask, Rabby, Ledger, Coinbase), Privy Email OTP embedded wallets, and corporate Safe multisigs verified on-chain via SIWE and <code>Safe.isOwner()</code> / EIP-1271.</p>
+        </article>
+
+        <article class="faq-card">
+          <h3>Where is Veyroq deployed today and what does it cost?</h3>
+          <p>Veyroq is live on Circle Arc Testnet with verified smart contract <code>VeyroqRegistry</code> at <code>0x8A1D55E8E07fa49edF4c0a420b8B033ad03B37B3</code>. The Public Proof Verifier is free forever ($0). Testnet pilot licensing uses manual 30-day passes with zero auto-debit: Single Org ($5 testnet USDC), Enterprise Treasury ($50 testnet USDC), and Audit Firm Partner ($150 testnet USDC).</p>
+        </article>
+
+        <article class="faq-card">
+          <h3>How does selective disclosure protect payroll and vendor rates?</h3>
+          <p>Finance teams can export in <strong>Full Auditor</strong> scope for licensed CPAs or toggle <strong>Redacted Client</strong> scope to replace sensitive counterparty names and internal notes with <code>[REDACTED]</code> labels while preserving exact USDC totals, categories, and verifiable Merkle inclusion proofs.</p>
+        </article>
+      </div>
+
+      <div class="faq-guides-strip">
+        <span class="faq-guides-label">CFO &amp; Auditor Guides:</span>
+        <a href="https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks" class="faq-guide-chip" target="_blank" rel="noopener noreferrer">Safe Multisig → QuickBooks &amp; Xero ↗</a>
+        <a href="https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll" class="faq-guide-chip" target="_blank" rel="noopener noreferrer">Prove Completeness Privately ↗</a>
+        <a href="https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide" class="faq-guide-chip" target="_blank" rel="noopener noreferrer">External Auditor Guide ↗</a>
+      </div>
+    </div>
+  </section>
+
   <!-- Legal & Trust Footer -->
   <footer class="footer">
     <div class="container footer-content">
       <div class="footer-col brand-col">
-        <a href="/" class="footer-brand-link" aria-label="Veyroq Home">
+        <a href="https://veyroq.xyz/" class="footer-brand-link" aria-label="Veyroq Home">
           <img src="/assets/veyroq-lockup-cream.svg" alt="Veyroq" class="footer-lockup-svg" width="144" height="46">
         </a>
         <p class="footer-desc">
@@ -395,22 +515,26 @@
         <a href="#slip">Audit Slip</a>
         <a href="#workflow">Workflow</a>
         <a href="#pricing">Licensing</a>
-        <a href="/console" target="_blank" rel="noopener noreferrer">Auditor Cockpit ↗</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://app.veyroq.xyz/" target="_blank" rel="noopener noreferrer">Auditor Cockpit ↗</a>
       </div>
 
       <div class="footer-col">
         <h4>Resources</h4>
-        <a href="/docs" target="_blank" rel="noopener noreferrer">Protocol Docs ↗</a>
-        <a href="/console" target="_blank" rel="noopener noreferrer">Auditor Cockpit ↗</a>
+        <a href="https://docs.veyroq.xyz/" target="_blank" rel="noopener noreferrer">Protocol Docs ↗</a>
+        <a href="https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks" target="_blank" rel="noopener noreferrer">CFO Audit Guides ↗</a>
+        <a href="https://app.veyroq.xyz/?verify=1" target="_blank" rel="noopener noreferrer">Public Proof Verifier ↗</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/pricing.md">pricing.md</a>
         <a href="mailto:contact@veyroq.xyz">Contact Desk</a>
       </div>
 
       <div class="footer-col">
         <h4>Legal &amp; Compliance</h4>
-        <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy (Zero-Custody) ↗</a>
-        <a href="/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Service ↗</a>
-        <a href="/legal/refund" target="_blank" rel="noopener noreferrer">Refund &amp; Billing Policy ↗</a>
-        <a href="/legal/disclaimer" target="_blank" rel="noopener noreferrer">Regulatory Disclaimer ↗</a>
+        <a href="https://docs.veyroq.xyz/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy (Zero-Custody) ↗</a>
+        <a href="https://docs.veyroq.xyz/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Service ↗</a>
+        <a href="https://docs.veyroq.xyz/legal/refund" target="_blank" rel="noopener noreferrer">Refund &amp; Billing Policy ↗</a>
+        <a href="https://docs.veyroq.xyz/legal/disclaimer" target="_blank" rel="noopener noreferrer">Regulatory Disclaimer ↗</a>
       </div>
     </div>
   </footer>

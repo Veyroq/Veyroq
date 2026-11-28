@@ -42,7 +42,19 @@
   </url>
   <url>
     <loc>https://docs.veyroq.xyz/docs/quickbooks</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide</loc>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://docs.veyroq.xyz/legal/terms</loc>

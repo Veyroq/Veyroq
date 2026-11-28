@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Audit a Safe Multisig USDC Treasury and Export to QuickBooks &amp; Xero — Veyroq Guides</title>
+  <meta name="description" content="Step-by-step CFO guide to verifying Safe multisig treasury ownership on-chain, categorizing USDC transfers locally, anchoring a keccak-256 Merkle completeness proof, and exporting balanced QuickBooks, Xero, or NetSuite CSVs.">
+  <meta name="theme-color" content="#450405">
+  <link rel="canonical" href="https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks">
+
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Veyroq">
+  <meta property="og:url" content="https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks">
+  <meta property="og:title" content="How to Audit a Safe Multisig USDC Treasury and Export to QuickBooks &amp; Xero">
+  <meta property="og:description" content="Zero-custody workflow to reconcile Safe multisig USDC flows, export balanced QuickBooks &amp; Xero journals, and deliver tamper-proof audit certificates.">
+  <meta property="og:image" content="https://docs.veyroq.xyz/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@veyroqHQ">
+  <meta name="twitter:title" content="How to Audit a Safe Multisig USDC Treasury and Export to QuickBooks &amp; Xero">
+  <meta name="twitter:description" content="Zero-custody workflow to reconcile Safe multisig USDC flows, export balanced QuickBooks &amp; Xero journals, and deliver tamper-proof audit certificates.">
+  <meta name="twitter:image" content="https://docs.veyroq.xyz/assets/og-image.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "How to Audit a Safe Multisig USDC Treasury and Export to QuickBooks & Xero",
+        "description": "Step-by-step CFO guide to verifying Safe multisig treasury ownership on-chain, categorizing USDC transfers locally, anchoring a keccak-256 Merkle completeness proof, and exporting balanced QuickBooks, Xero, or NetSuite CSVs.",
+        "datePublished": "2026-11-28",
+        "dateModified": "2026-11-28",
+        "author": {
+          "@type": "Organization",
+          "name": "Veyroq",
+          "url": "https://veyroq.xyz/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Veyroq",
+          "url": "https://veyroq.xyz/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://veyroq.xyz/assets/og-image.png"
+          }
+        },
+        "mainEntityOfPage": "https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Veyroq", "item": "https://veyroq.xyz/" },
+          { "@type": "ListItem", "position": 2, "name": "Docs", "item": "https://docs.veyroq.xyz/" },
+          { "@type": "ListItem", "position": 3, "name": "Audit Safe Multisig USDC Treasury for QuickBooks & Xero", "item": "https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/docs/styles.css">
+</head>
+<body>
+  <div class="docs-topbar-wrapper">
+    <header class="docs-topbar">
+      <div class="topbar-left">
+        <a href="https://docs.veyroq.xyz/" class="topbar-brand">
+          <img src="/assets/veyroq-mark.svg" alt="Veyroq" class="brand-mark-img" width="32" height="26">
+          <span class="brand-title">Veyroq</span>
+          <span class="badge-tag">Guides</span>
+        </a>
+      </div>
+      <div class="topbar-right">
+        <a href="https://docs.veyroq.xyz/" class="topbar-link">Protocol Docs</a>
+        <a href="https://veyroq.xyz/" class="topbar-link">Overview</a>
+        <a href="https://app.veyroq.xyz/" class="btn-cockpit-top" target="_blank" rel="noopener noreferrer">
+          <span>Auditor Cockpit</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <div class="docs-container">
+    <aside class="docs-sidebar">
+      <nav class="sidebar-menu">
+        <div class="menu-group">
+          <span class="menu-header">CFO &amp; Auditor Guides</span>
+          <a href="https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks" class="menu-item active">
+            <span>Safe Multisig → QuickBooks &amp; Xero</span>
+          </a>
+          <a href="https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll" class="menu-item">
+            <span>Prove Completeness Privately</span>
+          </a>
+          <a href="https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide" class="menu-item">
+            <span>External Auditor Verification</span>
+          </a>
+        </div>
+        <div class="menu-group">
+          <span class="menu-header">Documentation</span>
+          <a href="https://docs.veyroq.xyz/" class="menu-item"><span>Protocol Overview</span></a>
+          <a href="https://docs.veyroq.xyz/docs/merkle-proofs" class="menu-item"><span>Merkle Proofs &amp; Tree</span></a>
+          <a href="https://docs.veyroq.xyz/docs/contract-spec" class="menu-item"><span>VeyroqRegistry.sol Spec</span></a>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="docs-main">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="https://docs.veyroq.xyz/">Docs</a>
+        <span class="sep">/</span>
+        <span class="crumb-category">CFO Guides</span>
+        <span class="sep">/</span>
+        <span class="crumb-current">Safe Multisig to QuickBooks &amp; Xero</span>
+      </nav>
+
+      <article class="docs-article">
+        <div class="doc-page active">
+          <h1>How to Audit a Safe Multisig USDC Treasury and Export to QuickBooks &amp; Xero</h1>
+          <p class="lead-text">
+            To audit a Safe multisig USDC treasury without exposing payroll or handing over private keys, verify Safe ownership on-chain, pull complete historical USDC transfers locally in the browser, categorize each line item, anchor a <code>keccak-256</code> Merkle completeness proof on <code>VeyroqRegistry</code>, and export balanced double-entry CSVs alongside a Cryptographic Audit Certificate JSON.
+          </p>
+          <p style="font-size: 12.5px; color: var(--ink-muted); margin-bottom: 24px;">
+            Last updated: November 28, 2026 &middot; Author: Veyroq Protocol Engineering
+          </p>
+
+          <h2>Why Raw Block Explorer CSVs Fail Quarterly Audits</h2>
+          <p>
+            Teams holding operating reserves in a corporate Safe multisig face two recurring bottlenecks at quarter-end close: raw block explorer exports contain uncategorized <code>0x</code> addresses with no double-entry debit/credit structure for QuickBooks or Xero, and external auditors cannot verify that a manually edited spreadsheet includes every USDC outflow from the reporting period.
+          </p>
+
+          <h2>Step-by-Step Quarterly Close Workflow in Veyroq</h2>
+          <ol>
+            <li><strong>Verify Safe Multisig Ownership (Zero Gas):</strong> Open <a href="https://app.veyroq.xyz/" target="_blank" rel="noopener noreferrer">app.veyroq.xyz</a> and connect any authorized Safe Owner wallet (MetaMask, Rabby, Ledger, or Coinbase). Enter your Safe multisig address and sign the EIP-4361 (SIWE) challenge. Veyroq validates <code>Safe.isOwner(signer)</code> and EIP-1271 on-chain without touching custody or token approvals.</li>
+            <li><strong>Select Your Accounting Period &amp; Load Full History:</strong> Choose a calendar quarter (for example, <code>FY 2026 - Q4</code>) or <code>All Available History</code> and click <strong>Fetch Real On-Chain History</strong>. Veyroq queries live RPC and explorer pagination in your browser until every USDC transfer in the period is reconciled.</li>
+            <li><strong>Tag Counterparties &amp; Accounting Categories Locally:</strong> Assign standard categories (Officer Compensation, Contractor Payroll, Supplier Settlement, SaaS &amp; Cloud Infrastructure, Legal &amp; Compliance, or custom categories) plus internal audit memos (such as invoice numbers or board resolution references). All tags stay client-side in your browser — never stored on Veyroq servers.</li>
+            <li><strong>Anchor Completeness On-Chain in One Signature:</strong> Open <strong>Live Compliance Output</strong> and click <strong>Commit Audit Proof</strong>. Veyroq builds a local <code>keccak-256</code> sorted Merkle tree across all reconciled rows and commits the root hash, period timestamps, and exact <code>transactionCount</code> to <code>VeyroqRegistry</code> (<code>0x8A1D55E8E07fa49edF4c0a420b8B033ad03B37B3</code>).</li>
+            <li><strong>Export Double-Entry ERP CSVs &amp; Audit Certificate:</strong> Download balanced journal CSVs mapped directly for QuickBooks Online, Xero, or NetSuite alongside your <strong>Cryptographic Audit Certificate JSON</strong> and shareable public verifier link.</li>
+          </ol>
+
+          <h2>Supported Double-Entry Accounting Formats</h2>
+          <div class="table-responsive">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>ERP / Accounting Tool</th>
+                  <th>Export Structure</th>
+                  <th>Audit Trail Included</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>QuickBooks Online</strong></td>
+                  <td>Balanced Debit / Credit journal entries (Expense account vs. Digital Assets: USDC Operating)</td>
+                  <td>Transaction hash, block height, category, memo, Merkle leaf reference</td>
+                </tr>
+                <tr>
+                  <td><strong>Xero</strong></td>
+                  <td>Manual Journal CSV with account codes, tax type (<code>NO GST</code>), debit, and credit lines</td>
+                  <td>Counterparty label (or redacted label in Redacted Client mode), audit justification note</td>
+                </tr>
+                <tr>
+                  <td><strong>NetSuite</strong></td>
+                  <td>Subsidiary journal rows with unique external IDs (<code>VQ-NS-...</code>)</td>
+                  <td>Full reporting period scope and matching on-chain proof reference</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-info">
+            <div class="callout-content">
+              <strong>Ready to test with a real wallet?</strong> Run a zero-custody quarterly export on <a href="https://app.veyroq.xyz/" target="_blank" rel="noopener noreferrer">app.veyroq.xyz</a>, or continue to our <a href="https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide">External Auditor Verification Guide</a>.
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+</body>
+</html>
