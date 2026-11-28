@@ -1,0 +1,38 @@
+# Veyroq
+
+> Veyroq is zero-custody audit, selective disclosure, and accounting infrastructure for institutional USDC treasuries on Arc and EVM networks.
+
+Veyroq enables finance teams, CFOs, and external auditors to reconcile on-chain USDC activity locally in the browser without exposing sensitive payroll or vendor details on public block explorers or uploading private records to a central server.
+
+## Core Capabilities
+- **Self-Custodial Wallet & Multi-Sig Ownership:** Connect with an EOA wallet (MetaMask, Rabby, Coinbase, Ledger), Privy Email OTP, or corporate Safe multi-sig verified on-chain via EIP-4361 (SIWE) and `Safe.isOwner()` / EIP-1271. Zero custody of funds or private keys.
+- **Client-Side USDC History & Tagging:** Fetch complete historical USDC transfer activity across accounting quarters or full wallet history directly in the browser, tag counterparties and accounting categories locally, and switch between Full Auditor and Redacted Client views.
+- **Tamper-Evident Completeness Proofs:** Compute a local `keccak-256` OpenZeppelin-compatible sorted Merkle tree and anchor the Merkle root and exact transaction count in a single signature on `VeyroqRegistry`.
+- **Double-Entry Accounting Exports:** Export balanced journal CSVs for QuickBooks, Xero, and NetSuite alongside a downloadable Cryptographic Audit Certificate JSON.
+- **Free Public Proof Verifier:** Any external auditor — with no account, wallet, or subscription — can open `https://app.veyroq.xyz/?verify=1` (or read `VeyroqRegistry` directly on Arc Explorer) to verify every row, reconstructed Merkle root, transaction count, and gross USDC total. Editing a single number or deleting a single row triggers a tamper failure immediately.
+
+## Verified Smart Contract
+- **Contract:** `VeyroqRegistry` (`VeyroqRegistry.sol`)
+- **Network:** Circle Arc Testnet (Chain ID `5042002`)
+- **Address:** `0x8A1D55E8E07fa49edF4c0a420b8B033ad03B37B3`
+- **Block Explorer:** https://explorer.testnet.arc.io/address/0x8A1D55E8E07fa49edF4c0a420b8B033ad03B37B3?tab=read_contract
+
+## Core Pages
+- [Veyroq Overview](https://veyroq.xyz/): Product overview, architecture summary, licensing, and institutional FAQ.
+- [Auditor Cockpit & Public Proof Verifier](https://app.veyroq.xyz/): Live client-side audit console and free zero-login cryptographic proof verifier.
+- [Protocol Documentation](https://docs.veyroq.xyz/): Architecture, zero-custody design, Scoped View Keys, Merkle proofs, and smart contract reference.
+- [Structured Pricing](https://veyroq.xyz/pricing.md): Transparent licensing tiers, testnet pilot rates, and free auditor access.
+
+## CFO & Auditor Guides
+- [How to Audit a Safe Multisig USDC Treasury and Export to QuickBooks & Xero](https://docs.veyroq.xyz/guides/audit-safe-multisig-usdc-quickbooks): Step-by-step quarterly close and ERP reconciliation workflow.
+- [How to Prove USDC Audit Completeness Without Exposing Payroll or Vendors](https://docs.veyroq.xyz/guides/prove-usdc-completeness-without-exposing-payroll): Resolving operational privacy vs. auditor completeness using selective disclosure and keccak-256 Merkle proofs.
+- [External Auditor Guide: Verifying a Veyroq Audit Certificate On-Chain](https://docs.veyroq.xyz/guides/verify-onchain-audit-certificate-auditor-guide): Trustless verification via the free Public Proof Verifier or directly on Arc Explorer's Read Contract tab.
+
+## Official Profiles & Contact
+- Website: https://veyroq.xyz
+- GitHub: https://github.com/Veyroq/Veyroq
+- X (Twitter): https://x.com/veyroqHQ
+- Support: support@veyroq.xyz
+- Enterprise & Audit Firm Partnerships: sales@veyroq.xyz
+- Legal Policies: https://docs.veyroq.xyz/legal/privacy | https://docs.veyroq.xyz/legal/terms | https://docs.veyroq.xyz/legal/refund
+- Security Notice: Veyroq is strictly zero-custody software and never DMs users first or asks for private keys or seed phrases.

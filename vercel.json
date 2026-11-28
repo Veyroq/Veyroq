@@ -11,73 +11,85 @@
       "source": "/console",
       "has": [{ "type": "host", "value": "^app\\.veyroq\\.xyz$" }],
       "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/console/",
       "has": [{ "type": "host", "value": "^app\\.veyroq\\.xyz$" }],
       "destination": "/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/docs",
       "has": [{ "type": "host", "value": "^app\\.veyroq\\.xyz$" }],
       "destination": "https://docs.veyroq.xyz/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/docs/:path*",
       "has": [{ "type": "host", "value": "^app\\.veyroq\\.xyz$" }],
       "destination": "https://docs.veyroq.xyz/docs/:path*",
-      "permanent": false
+      "permanent": true
+    },
+    {
+      "source": "/guides/:slug*",
+      "has": [{ "type": "host", "value": "^app\\.veyroq\\.xyz$" }],
+      "destination": "https://docs.veyroq.xyz/guides/:slug*",
+      "permanent": true
     },
     {
       "source": "/legal/:slug(terms|privacy|disclaimer|refund)",
       "has": [{ "type": "host", "value": "^app\\.veyroq\\.xyz$" }],
       "destination": "https://docs.veyroq.xyz/legal/:slug",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/console",
       "has": [{ "type": "host", "value": "^(www\\.)?veyroq\\.xyz$" }],
       "destination": "https://app.veyroq.xyz/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/console/",
       "has": [{ "type": "host", "value": "^(www\\.)?veyroq\\.xyz$" }],
       "destination": "https://app.veyroq.xyz/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/docs",
       "has": [{ "type": "host", "value": "^(www\\.)?veyroq\\.xyz$" }],
       "destination": "https://docs.veyroq.xyz/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/docs/:path*",
       "has": [{ "type": "host", "value": "^(www\\.)?veyroq\\.xyz$" }],
       "destination": "https://docs.veyroq.xyz/docs/:path*",
-      "permanent": false
+      "permanent": true
+    },
+    {
+      "source": "/guides/:slug*",
+      "has": [{ "type": "host", "value": "^(www\\.)?veyroq\\.xyz$" }],
+      "destination": "https://docs.veyroq.xyz/guides/:slug*",
+      "permanent": true
     },
     {
       "source": "/legal/:slug(terms|privacy|disclaimer|refund)",
       "has": [{ "type": "host", "value": "^(www\\.)?veyroq\\.xyz$" }],
       "destination": "https://docs.veyroq.xyz/legal/:slug",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/console",
       "has": [{ "type": "host", "value": "^docs\\.veyroq\\.xyz$" }],
       "destination": "https://app.veyroq.xyz/",
-      "permanent": false
+      "permanent": true
     },
     {
       "source": "/console/",
       "has": [{ "type": "host", "value": "^docs\\.veyroq\\.xyz$" }],
       "destination": "https://app.veyroq.xyz/",
-      "permanent": false
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -130,6 +142,10 @@
     {
       "source": "/docs/:page(overview|architecture|zero-custody|quickstart|view-keys|merkle-proofs|onchain-verification|contract-spec|foundry-tests|gaap-export|quickbooks)",
       "destination": "/docs/index.html"
+    },
+    {
+      "source": "/guides/:slug(audit-safe-multisig-usdc-quickbooks|prove-usdc-completeness-without-exposing-payroll|verify-onchain-audit-certificate-auditor-guide)",
+      "destination": "/docs/guides/:slug.html"
     },
     {
       "source": "/legal/:slug(terms|privacy|disclaimer|refund)",

@@ -853,12 +853,20 @@ const server = http.createServer(async (req, res) => {
     filePath = path.join(__dirname, 'assets', 'favicon.ico');
   } else if (reqPath === '/robots.txt') {
     filePath = path.join(__dirname, 'robots.txt');
+  } else if (reqPath === '/llms.txt') {
+    filePath = path.join(__dirname, 'llms.txt');
+  } else if (reqPath === '/pricing.md') {
+    filePath = path.join(__dirname, 'pricing.md');
   } else if (reqPath === '/sitemap.xml') {
     filePath = isAppSubdomain
       ? path.join(__dirname, 'console', 'sitemap.xml')
       : isDocsSubdomain
         ? path.join(__dirname, 'docs', 'sitemap.xml')
         : path.join(__dirname, 'sitemap.xml');
+  } else if (/^\/guides\/[a-z0-9-]+$/.test(reqPath)) {
+    const slug = reqPath.slice('/guides/'.length);
+    const guidePath = path.join(__dirname, 'docs', 'guides', `${slug}.html`);
+    if (fs.existsSync(guidePath)) filePath = guidePath;
   } else if (isAppSubdomain && (reqPath === '/' || reqPath === '')) {
     filePath = path.join(__dirname, 'console', 'index.html');
   } else if (isDocsSubdomain && (reqPath === '/' || reqPath === '')) {
