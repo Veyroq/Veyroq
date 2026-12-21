@@ -345,3 +345,28 @@ Expiration Time: ${exp}`;
   assert.equal(contractRes.valid, true);
   assert.equal(contractRes.role, 'eip1271');
 });
+
+test('Unit: verifySiweSignature verifies HMAC-signed nonce across cold instances and blocks replay', async () => {
+  const wallet = ethers.Wallet.createRandom();
+  const { nonce, expiresAt } = generateSiweNonce(wallet.address, 'app.veyroq.xyz');
+  activeNonces.delete(nonce);
+
+  const msg = `app.veyroq.xyz wants you to sign in with your Ethereum account:
+${wallet.address}
+
+Verify treasury ownership for Veyroq Institutional Cockpit.
+
+URI: https://app.veyroq.xyz
+Version: 1
+Chain ID: 5042002
+Nonce: ${nonce}
+Issued At: ${new Date().toISOString()}
+Expiration Time: ${expiresAt}`;
+
+  const sig = await wallet.signMessage(msg);
+  const first = verifySiweSignature({ message: msg, signature: sig, expectedAddress: wallet.address, expectedDomain: 'app.veyroq.xyz' });
+  assert.equal(first.valid, true);
+
+  const replay = verifySiweSignature({ message: msg, signature: sig, expectedAddress: wallet.address, expectedDomain: 'app.veyroq.xyz' });
+  assert.equal(replay.valid, false);
+});

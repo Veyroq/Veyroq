@@ -667,11 +667,11 @@ if (typeof document !== 'undefined') {
     }
   }
 
-  function applyConnectedWallet(address, label, email = null) {
+  function applyConnectedWallet(address, label, email = null, { preserveExpiry = false } = {}) {
     if (!address) return;
     connectedAddress = address;
     connectedMethod = label;
-    setAuthState(address, label, null, email);
+    setAuthState(address, label, null, email, { preserveExpiry });
     setVaultVerified(address, { verifiedAt: new Date().toISOString(), method: label });
 
     const shortAddr = address.length > 12 ? `${address.slice(0, 6)}...${address.slice(-4)}` : address;
@@ -1443,7 +1443,7 @@ if (typeof document !== 'undefined') {
       .then(() => restorePrivySession())
       .then(restored => {
         if (restored && restored.address) {
-          applyConnectedWallet(restored.address, 'Privy', restored.email || null);
+          applyConnectedWallet(restored.address, 'Privy', restored.email || null, { preserveExpiry: true });
         } else if (connectedMethod && connectedMethod.toLowerCase().includes('privy')) {
           handleDisconnect();
         }
@@ -1452,7 +1452,7 @@ if (typeof document !== 'undefined') {
 
     const existingSession = getAuthSession();
     if (existingSession && existingSession.address && !existingSession.method?.toLowerCase().includes('privy')) {
-      applyConnectedWallet(existingSession.address, existingSession.method, existingSession.email);
+      applyConnectedWallet(existingSession.address, existingSession.method, existingSession.email, { preserveExpiry: true });
     }
     fetch('/api/auth/session', { credentials: 'same-origin' })
       .then(r => r.ok ? r.json() : null)
@@ -1460,8 +1460,8 @@ if (typeof document !== 'undefined') {
         if (data && Array.isArray(data.verifiedVaults)) {
           data.verifiedVaults.forEach(v => serverVerifiedVaults.add(String(v).toLowerCase()));
         }
-        if (data && data.authenticated && data.address && !connectedAddress && data.method !== 'privy_email') {
-          applyConnectedWallet(data.address, 'Web3', data.email || null);
+        if (data && data.authenticated && data.address && !connectedAddress && data.method !== 'privy_email' && getAuthSession()) {
+          applyConnectedWallet(data.address, 'Web3', data.email || null, { preserveExpiry: true });
         }
         updateVaultTierUI();
       })
