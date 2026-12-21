@@ -6,6 +6,7 @@ import {
   clearAuthState,
   connectInjectedWallet,
   initPrivy,
+  restorePrivySession,
   getPrivyProvider,
   sendEmailOtp,
   verifyEmailOtp,
@@ -222,5 +223,38 @@ test('Unit: verifyEmailOtp auto-provisions embedded wallet when missing and bind
   assert.ok(signer);
   const accts = await signer.request({ method: 'eth_accounts' });
   assert.deepEqual(accts, [provisionedAddress]);
+});
+
+test('Unit: saveAuthSession preserveExpiry does not slide TTL and restorePrivySession returns null when expired', async () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k)
+  };
+  try {
+    clearAuthState();
+    const addr = '0x1234567890abcdef1234567890abcdef12345678';
+    const original = saveAuthSession(addr, 'privy_email', 'founder@veyroq.xyz');
+    const firstExpiry = original.expiresAt;
+
+    // Reloading within TTL must preserve original expiresAt instead of sliding it forward
+    const reloaded = saveAuthSession(addr, 'privy_email', 'founder@veyroq.xyz', { preserveExpiry: true });
+    assert.equal(reloaded.expiresAt, firstExpiry);
+
+    // Expired localStorage session must block restorePrivySession even if Privy SDK still holds user
+    globalThis.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+      address: addr,
+      method: 'privy_email',
+      email: 'founder@veyroq.xyz',
+      connectedAt: Date.now() - SESSION_TTL_MS - 5000,
+      expiresAt: Date.now() - 1000
+    }));
+    const restored = await restorePrivySession();
+    assert.equal(restored, null);
+  } finally {
+    clearAuthState();
+    delete globalThis.localStorage;
+  }
 });
 

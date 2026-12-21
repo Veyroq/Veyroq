@@ -54,15 +54,24 @@ export function deriveDeterministicEvmAddress(seed) {
   return `0x${part1}${part2}${part3}${part4}${part5}`.slice(0, 42);
 }
 
-// Session persistence management with TTL expiration
-export function saveAuthSession(address, method, email = null) {
+// Session persistence management with strict 24h TTL expiration
+export function saveAuthSession(address, method, email = null, { preserveExpiry = false } = {}) {
   if (!address) return null;
+  let connectedAt = Date.now();
+  let expiresAt = connectedAt + SESSION_TTL_MS;
+  if (preserveExpiry) {
+    const existing = getAuthSession();
+    if (existing && existing.address && existing.address.toLowerCase() === String(address).toLowerCase()) {
+      connectedAt = existing.connectedAt || connectedAt;
+      expiresAt = existing.expiresAt || expiresAt;
+    }
+  }
   const session = {
     address,
     method: method || 'wallet',
     email: email || null,
-    connectedAt: Date.now(),
-    expiresAt: Date.now() + SESSION_TTL_MS
+    connectedAt,
+    expiresAt
   };
   memorySession = session;
   if (typeof localStorage !== 'undefined') {
@@ -108,7 +117,7 @@ export function getAuthState() {
   return { ...authState };
 }
 
-export function setAuthState(address, method, user = null, email = null) {
+export function setAuthState(address, method, user = null, email = null, options = {}) {
   authState = {
     isAuthenticated: Boolean(address),
     address: address ? address.toLowerCase() : null,
@@ -118,7 +127,7 @@ export function setAuthState(address, method, user = null, email = null) {
     user
   };
   if (address) {
-    saveAuthSession(address, method, email);
+    saveAuthSession(address, method, email, options);
   }
   return authState;
 }
@@ -341,6 +350,10 @@ export async function getPrivyProvider() {
 
 export async function restorePrivySession() {
   try {
+    const localSession = getAuthSession();
+    if (!localSession || !localSession.address) {
+      return null;
+    }
     await initPrivyFromServer();
     if (!privyClient?.user?.get) return null;
     const res = await privyClient.user.get();
@@ -353,8 +366,8 @@ export async function restorePrivySession() {
     privyEthereumProvider = provider;
     const accounts = activeUser?.linked_accounts || activeUser?.linkedAccounts || [];
     const emailAcc = accounts.find(a => a.type === 'email');
-    const email = emailAcc?.address || getAuthSession()?.email || null;
-    setAuthState(wallet.address, 'privy_email', activeUser, email);
+    const email = emailAcc?.address || localSession.email || null;
+    setAuthState(wallet.address, 'privy_email', activeUser, email, { preserveExpiry: true });
     return { address: wallet.address, email, user: activeUser, provider };
   } catch {
     return null;

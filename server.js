@@ -76,6 +76,7 @@ function getPrivyClient(appId) {
 // Protects enterprise treasuries: Replay-proof, Zero-Asset Transfer, 15-min TTL
 // -----------------------------------------------------------------------------
 export const activeNonces = new Map();
+const consumedStatelessNonces = new Set();
 const rateBuckets = new Map();
 const MAX_NONCE_CACHE = 5000;
 const DEFAULT_REGISTRY = '0x8A1D55E8E07fa49edF4c0a420b8B033ad03B37B3';
@@ -279,10 +280,48 @@ function getRegistryContext() {
   };
 }
 
+function signStatelessNoncePayload(expHex, randHex) {
+  return crypto.createHmac('sha256', SESSION_SECRET).update(`${expHex}:${randHex}`).digest('hex').slice(0, 16);
+}
+
+function markNonceConsumed(nonce) {
+  const key = String(nonce || '').toLowerCase();
+  if (!key) return;
+  consumedStatelessNonces.add(key);
+  if (consumedStatelessNonces.size > MAX_NONCE_CACHE) {
+    const oldest = consumedStatelessNonces.values().next().value;
+    if (oldest) consumedStatelessNonces.delete(oldest);
+  }
+}
+
+function verifyStatelessSiweNonce(nonce) {
+  const lower = String(nonce || '').toLowerCase();
+  if (!/^[a-f0-9]{32}$/.test(lower)) {
+    return { valid: false, error: 'Invalid or expired nonce (Replay protection triggered)' };
+  }
+  const expHex = lower.slice(0, 11);
+  const randHex = lower.slice(11, 16);
+  const sigHex = lower.slice(16, 32);
+  const expectedSig = signStatelessNoncePayload(expHex, randHex);
+  const sigBuf = Buffer.from(sigHex, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return { valid: false, error: 'Invalid or expired nonce (Replay protection triggered)' };
+  }
+  const expiresAt = parseInt(expHex, 16);
+  if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) {
+    return { valid: false, error: 'Verification nonce has expired. Please request a fresh challenge.' };
+  }
+  return { valid: true };
+}
+
 export function generateSiweNonce(address = '', domain = '') {
-  const nonce = crypto.randomBytes(16).toString('hex');
   const now = Date.now();
   const expiresAt = now + 15 * 60 * 1000; // 15-minute strict TTL
+  const expHex = Math.floor(expiresAt).toString(16).padStart(11, '0');
+  const randHex = crypto.randomBytes(3).toString('hex').slice(0, 5);
+  const sigHex = signStatelessNoncePayload(expHex, randHex);
+  const nonce = `${expHex}${randHex}${sigHex}`;
 
   activeNonces.set(nonce, {
     address: address ? address.toLowerCase() : '',
@@ -342,19 +381,28 @@ function validateSiweEnvelope({ message, signature, expectedAddress, expectedDom
     return { valid: false, error: 'Malformed EIP-4361 SIWE message' };
   }
 
-  // 1. Replay Protection: Nonce existence & TTL validation
-  const stored = activeNonces.get(parsed.nonce);
-  if (!stored) {
+  // 1. Replay Protection: Nonce existence, cross-instance HMAC fallback & TTL validation
+  const normNonce = String(parsed.nonce).toLowerCase();
+  if (consumedStatelessNonces.has(normNonce)) {
     return { valid: false, error: 'Invalid or expired nonce (Replay protection triggered)' };
   }
 
-  if (Date.now() > stored.expiresAt) {
+  const stored = activeNonces.get(parsed.nonce);
+  if (stored) {
+    if (Date.now() > stored.expiresAt) {
+      activeNonces.delete(parsed.nonce);
+      return { valid: false, error: 'Verification nonce has expired. Please request a fresh challenge.' };
+    }
+    // Single-use burn: Delete nonce immediately upon first presentation
     activeNonces.delete(parsed.nonce);
-    return { valid: false, error: 'Verification nonce has expired. Please request a fresh challenge.' };
+    markNonceConsumed(normNonce);
+  } else {
+    const statelessCheck = verifyStatelessSiweNonce(parsed.nonce);
+    if (!statelessCheck.valid) {
+      return statelessCheck;
+    }
+    markNonceConsumed(normNonce);
   }
-
-  // Single-use burn: Delete nonce immediately upon first presentation
-  activeNonces.delete(parsed.nonce);
 
   // 2. Domain Binding (Only allow localhost/127.0.0.1 equivalence when BOTH host and message are local)
   if (expectedDomain) {
